@@ -1,0 +1,264 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║   SISTEMA DE GESTIÓN DOCUMENTAL Y SELECCIÓN DE CURRÍCULOS            ║
+║   con Machine Learning — Municipalidad Provincial de Yau             ║
+║   Curso: Taller de Desarrollo de Aplicaciones con ML                 ║
+║                 React + FastAPI + scikit-learn                       ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ESTRUCTURA DEL PROYECTO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+muni-yau/
+├── backend/
+│   ├── main.py                        ← Servidor FastAPI (entrada)
+│   ├── requirements.txt               ← Dependencias Python
+│   └── app/
+│       ├── core/
+│       │   ├── config.py              ← Configuración global
+│       │   └── security.py           ← JWT + hash contraseñas
+│       ├── db/
+│       │   ├── models.py             ← Modelos SQLAlchemy (tablas)
+│       │   └── seed.py               ← Datos iniciales de demo
+│       ├── ml/
+│       │   └── engine.py             ← Motor ML completo:
+│       │                               · Decision Tree
+│       │                               · Random Forest
+│       │                               · Logistic Regression
+│       │                               · TF-IDF currículos
+│       │                               · Detección de errores
+│       ├── schemas/
+│       │   └── schemas.py            ← Validación Pydantic
+│       ├── services/
+│       │   ├── notificaciones.py     ← Notificaciones internas
+│       │   └── reportes.py           ← PDF (ReportLab) + Excel (openpyxl)
+│       └── api/
+│           ├── deps.py               ← Guards JWT (admin / cliente)
+│           ├── auth.py               ← Registro, login, perfil
+│           ├── tramites.py           ← CRUD + ML priorización
+│           ├── convocatorias.py      ← Convocatorias + postulación CV
+│           └── otros.py              ← Admin, reportes, noticias, público
+└── frontend/
+    ├── index.html
+    ├── package.json
+    ├── vite.config.js
+    ├── tailwind.config.js
+    └── src/
+        ├── main.jsx                  ← Rutas React + guards
+        ├── index.css                 ← Tailwind + estilos globales
+        ├── context/
+        │   └── AuthContext.jsx       ← Estado global de autenticación
+        ├── services/
+        │   └── api.js                ← Cliente Axios → FastAPI
+        ├── components/
+        │   ├── layout/
+        │   │   ├── PublicNavbar.jsx  ← Barra de navegación pública
+        │   │   ├── AdminSidebar.jsx  ← Sidebar del panel admin
+        │   │   └── ClienteSidebar.jsx← Sidebar del portal ciudadano
+        │   └── ui/
+        │       └── index.jsx         ← StatCard, Modal, Badge, Alert...
+        └── pages/
+            ├── public/
+            │   ├── Inicio.jsx        ← Portal institucional completo
+            │   └── PublicPages.jsx   ← Login, Registro, Trámites públicos,
+            │                           Convocatorias públicas, FAQ, Contacto
+            ├── admin/
+            │   ├── AdminDashboard.jsx← Dashboard con gráficos reales
+            │   └── AdminPages.jsx    ← Trámites, Usuarios, Convocatorias,
+            │                           Ranking ML, Modelo ML, Reportes
+            └── cliente/
+                └── ClientePages.jsx  ← Dashboard, Trámites, Nuevo Trámite,
+                                        Convocatorias, Postular CV,
+                                        Notificaciones, Perfil
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PASO 1 — LEVANTAR EL BACKEND 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Abre una terminal y ejecuta los comandos UNO POR UNO:
+
+  1. Crear entorno virtual:
+     python -m venv venv
+
+  2. Instalar dependencias:
+     pip install -r requirements.txt
+     (Tarda 2-4 minutos la primera vez)
+
+  3. Iniciar el servidor:
+     python -m uvicorn main:app --reload --port 8000
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ PASO 2 — LEVANTAR EL FRONTEND 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+  1. Instalar dependencias de Node.js:
+     npm install
+
+  2. Iniciar el servidor de desarrollo:
+     npm run dev
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ CUENTAS DE PRUEBA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ADMINISTRADOR:
+    Correo:     admin@municipalidadyau.gob.pe
+    Contraseña: Admin123!
+    Acceso:     /admin/dashboard (panel completo)
+
+  ADMIN 2:
+    Correo:     danielbarzu@municipalidadyau.gob.pe
+    Contraseña: Admin123!
+
+  CIUDADANO 1:
+    Correo:     c.quispe@gmail.com
+    Contraseña: Cliente123!
+    DNI:        45123890
+
+  CIUDADANO 2:
+    Correo:     m.torres@gmail.com
+    Contraseña: Cliente123!
+
+  CIUDADANO 3:
+    Correo:     dan.paredes@gmail.com
+    Contraseña: Cliente123!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ QUÉ SE PUEDE  HACER EN CADA MODULO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PORTAL PÚBLICO (sin login):
+  /                   → Inicio institucional: misión, visión, noticias,
+                        servicios, estadísticas generales, FAQ, footer
+  /tramites           → Catálogo de 8 tipos de trámites con requisitos
+  /convocatorias      → 3 convocatorias activas con detalle y plazos
+  /faq                → Preguntas frecuentes
+  /login              → Inicio de sesión (JWT real)
+  /registro           → Registro de ciudadanos
+
+PANEL ADMINISTRADOR (/admin/...):
+  dashboard           → KPIs totales, gráfico de estados (PieChart),
+                        prioridad ML (BarChart), comparativa de 3 modelos,
+                        tabla de trámites recientes
+  tramites            → Lista completa filtrable, 3 scores ML por trámite,
+                        cambio de estado, observaciones, detección de errores
+  usuarios            → Lista de todos los usuarios, activar/desactivar,
+                        crear nuevos administradores (solo admin puede)
+  convocatorias       → Crear/cerrar convocatorias CAS/administrativas,
+                        ver ranking ML de postulantes por convocatoria
+  modelo              → Métricas de DT/RF/LR, gráfico radar,
+                        importancia de features, código Python, reentrenar
+  reportes            → Descargar PDF y Excel de trámites
+
+PANEL CLIENTE (/cliente/...):
+  dashboard           → Resumen personal, trámites recientes,
+                        notificaciones no leídas, convocatorias activas
+  tramites            → Lista de mis trámites con tracker visual de pasos,
+                        subir documentos (PDF/JPG/PNG), ver scores ML,
+                        historial de cambios, modal de detalle completo
+  nuevo-tramite       → Formulario con predicción ML en tiempo real
+                        (3 modelos mientras escribes), requisitos del tipo
+  convocatorias       → Ver convocatorias activas y postular
+  convocatorias/:id   → Formulario de postulación: subir CV PDF,
+  /postular             años de experiencia, estudios, cursos.
+                        El sistema aplica TF-IDF para calcular puntaje
+                        y muestra keywords encontradas en el CV
+  notificaciones      → Alertas por cambio de estado, aprobaciones,
+                        convocatorias nuevas; marcar como leídas
+  perfil              → Editar datos personales y contraseña
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ MACHINE LEARNING — DETALLE TÉCNICO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MÓDULO 1 — Priorización de Trámites (backend/app/ml/engine.py)
+
+  Algoritmos: Decision Tree · Random Forest · Logistic Regression
+  Dataset:    1,500 registros sintéticos generados automáticamente
+  Features:   tipo_enc, area_enc, n_documentos, dias_espera,
+              monto, urgencia, reincidente (7 variables)
+  Target:     prioridad = alta / media / baja
+  Split:      80% entrenamiento / 20% prueba
+
+  Resultados (al ejecutar por primera vez):
+    Random Forest   → ~92% accuracy
+    Decision Tree   → ~91% accuracy
+    Logistic Regr.  → ~80% accuracy
+
+  Predicción final: Voting mayoritario entre los 3 modelos.
+  Se guarda automáticamente en: backend/app/ml/modelo_rf.pkl, etc.
+
+MÓDULO 2 — Selección de Currículos (NLP / TF-IDF)
+
+  Algoritmo:  TF-IDF Vectorizer + Cosine Similarity (scikit-learn)
+  Entrada:    Texto del CV + requisitos del puesto + palabras clave
+  Proceso:
+    1. Vectorizar CV y requisitos con TF-IDF (bigramas incluidos)
+    2. Calcular similitud coseno entre ambos vectores
+    3. Bonificaciones: cobertura de keywords, años de experiencia,
+       nivel de estudios (títulos universitarios/técnicos)
+  Salida:     Puntaje 0-100 + keywords encontradas + ranking
+
+MÓDULO 3 — Detección de Errores en Trámites
+
+  Revisa automáticamente:
+    · Documentación mínima requerida según tipo de trámite
+    · Descripción demasiado corta o vaga
+    · Montos inconsistentes con el tipo de trámite
+    · Documentación incompleta marcada por el usuario
+  Genera alertas en el panel del administrador.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ENDPOINTS DE LA API
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Documentación interactiva: http://127.0.0.1:8000/docs
+
+  Autenticación:
+    POST /api/auth/registro        → Registro ciudadano
+    POST /api/auth/login           → Login (devuelve JWT)
+    GET  /api/auth/me              → Perfil del usuario actual
+    PATCH /api/auth/me             → Actualizar perfil
+
+  Trámites:
+    GET  /api/tramites/tipos       → Catálogo de tipos (público)
+    GET  /api/tramites             → Listar (filtros: estado, prioridad)
+    POST /api/tramites             → Crear trámite (aplica ML auto)
+    GET  /api/tramites/{id}        → Detalle con historial
+    PATCH /api/tramites/{id}       → Actualizar estado (solo admin)
+    POST /api/tramites/{id}/documentos → Subir archivo
+    POST /api/tramites/predecir    → Predicción sin guardar
+    GET  /api/tramites/estadisticas → KPIs + métricas ML
+
+  Convocatorias:
+    GET  /api/convocatorias        → Listar (público)
+    GET  /api/convocatorias/{id}   → Detalle
+    POST /api/convocatorias        → Crear (solo admin)
+    POST /api/convocatorias/{id}/postular → Postular con CV
+    GET  /api/convocatorias/{id}/ranking  → Ranking ML (solo admin)
+
+  Admin:
+    GET  /api/admin/dashboard      → KPIs completos
+    GET  /api/admin/usuarios       → Lista de usuarios
+    POST /api/admin/usuarios       → Crear admin
+    PATCH /api/admin/usuarios/{id}/toggle → Activar/desactivar
+    POST /api/admin/reentrenar-ml  → Reentrenar modelos
+
+  Reportes:
+    GET  /api/reportes/tramites/pdf   → Descargar PDF
+    GET  /api/reportes/tramites/excel → Descargar Excel
+    GET  /api/reportes/postulantes/{id}/pdf → Ranking en PDF
+
+  Otros:
+    GET  /api/notificaciones       → Mis notificaciones
+    GET  /api/noticias             → Noticias institucionales
+    GET  /api/publico/estadisticas → Estadísticas públicas
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BARRANZUELA BURNEO VALTER DANIEL 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

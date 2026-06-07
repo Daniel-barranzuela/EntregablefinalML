@@ -1,0 +1,66 @@
+{
+  "modelos": {
+    "dt": {
+      "accuracy": 0.91,
+      "f1": 0.9098
+    },
+    "rf": {
+      "accuracy": 0.9267,
+      "f1": 0.9241
+    },
+    "lr": {
+      "accuracy": 0.7867,
+      "f1": 0.7801
+    }
+  },
+  "features": [
+    "tipo_enc",
+    "area_enc",
+    "n_documentos",
+    "dias_espera",
+    "monto",
+    "urgencia",
+    "reincidente"
+  ],
+  "tipos": [
+    "Licencia de Funcionamiento",
+    "Certificado de Posesión",
+    "Permiso de Construcción",
+    "Reclamo Ciudadano",
+    "Solicitud Administrativa",
+    "Constancia de Residencia",
+    "Partida de Nacimiento",
+    "Autorización de Eventos"
+  ],
+  "tipo_enc": {
+    "Licencia de Funcionamiento": 0,
+    "Certificado de Posesión": 1,
+    "Permiso de Construcción": 2,
+    "Reclamo Ciudadano": 3,
+    "Solicitud Administrativa": 4,
+    "Constancia de Residencia": 5,
+    "Partida de Nacimiento": 6,
+    "Autorización de Eventos": 7
+  },
+  "areas": [
+    "Gerencia de Desarrollo Económico",
+    "Gerencia de Catastro",
+    "Gerencia de Obras",
+    "Secretaría General",
+    "Gerencia de Registro Civil",
+    "Gerencia de Seguridad Ciudadana"
+  ],
+  "area_enc": {
+    "Gerencia de Desarrollo Económico": 0,
+    "Gerencia de Catastro": 1,
+    "Gerencia de Obras": 2,
+    "Secretaría General": 3,
+    "Gerencia de Registro Civil": 4,
+    "Gerencia de Seguridad Ciudadana": 5
+  },
+  "clases": [
+    "alta",
+    "baja",
+    "media"
+  ]
+}
